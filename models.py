@@ -23,14 +23,7 @@ class CompanyProfile(BaseModel):
     contact_info: ContactInfo = Field(default_factory=ContactInfo, description="Contact information including phone, email, address, and social media links. Always provide all four keys.")
     summary: Optional[str] = Field(default=None, description="A concise 3-line summary of the company and what it does")
 
-class LeadRequest(BaseModel):
-    company_name: str = Field(description="Name of the company")
-    website: str = Field(description="Company website URL")
-    email: Optional[str] = Field(default=None, description="Contact email address")
-    contact_name: Optional[str] = Field(default=None, description="Name of the contact person")
 
 class LeadResponse(BaseModel):
-    status: str = Field(description="Status of the lead processing (e.g., success, missed, error)")
-    message: Optional[str] = Field(default=None, description="Any error or status message")
     company_profile: Optional[CompanyProfile] = Field(default=None, description="Extracted company profile")
     email_draft: Optional[EmailDraft] = Field(default=None, description="Drafted personalized email")

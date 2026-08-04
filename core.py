@@ -10,8 +10,16 @@ from dotenv import load_dotenv
 
 from pydantic_ai import Agent
 
-from models import RouteSelection, EmailDraft, ContactInfo, CompanyProfile, LeadRequest, LeadResponse
+from models import RouteSelection, EmailDraft, ContactInfo, CompanyProfile, LeadResponse
 from prompts import ROUTE_SELECTOR_PROMPT, EMAIL_CURATOR_PROMPT, COMPANY_PROFILER_PROMPT
+
+# Load expertise content on startup
+EXPERTISE_FILE = "expertise.txt"
+if os.path.exists(EXPERTISE_FILE):
+    with open(EXPERTISE_FILE, "r") as f:
+        EXPERTISE_CONTENT = f.read()
+else:
+    EXPERTISE_CONTENT = ""
 
 # Load environment variables (like GROQ_API_KEY)
 load_dotenv()
@@ -101,25 +109,25 @@ def _parse_company_profile(raw_exception: Exception, company: str, website: str)
     }
 
 
-def process_single_lead(request: LeadRequest, expertise_content: str) -> LeadResponse:
+def process_single_lead(company_name: str, website: str, email: str = None, contact_name: str = None) -> LeadResponse:
     """
     Process a single lead to extract company profile and curate a personalized email.
     
     Args:
-        request (LeadRequest): The request payload containing lead information.
-        expertise_content (str): The text content detailing the marketing agency's expertise.
+        company_name (str): Name of the company.
+        website (str): The website URL of the company.
+        email (str, optional): Contact email address.
+        contact_name (str, optional): Name of the contact person.
         
     Returns:
         LeadResponse: A Pydantic model containing the generated email data and company profile, or a 'status' key if missed.
     """
-    website = request.website.strip()
+    website = website.strip()
     website = re.sub(r'^.*?://', 'https://', website)
     if not website.startswith('http'):
         website = 'https://' + website
     
-    company_name = request.company_name
-    contact_name = request.contact_name or "There"
-    emailid = request.email
+    contact_name = contact_name or "There"
 
     # 1. Scrape Homepage
     print(f"\n--- Processing Lead: {company_name} ---")
@@ -159,12 +167,12 @@ def process_single_lead(request: LeadRequest, expertise_content: str) -> LeadRes
 
     if not page_text:
         print("No homepage text found. Logging as missed contact.")
-        return LeadResponse(status="missed", message="No homepage text found.")
+        return LeadResponse()
         
     # 2. Call route selector
     print(f"Selecting routes from {len(routes)} found routes...")
     route_prompt = (
-        f"Our Company Expertise:\n{expertise_content}\n\n"
+        f"Our Company Expertise:\n{EXPERTISE_CONTENT}\n\n"
         f"Prospect Homepage Text:\n{page_text}\n\n"
         f"Available Routes on their site:\n{', '.join(routes[:50])}\n\n"
         f"Based on our expertise, which of these routes (maximum 10) are most likely to contain information "
@@ -232,20 +240,19 @@ def process_single_lead(request: LeadRequest, expertise_content: str) -> LeadRes
     print("Curating personalized email...")
     time.sleep(5)  # Rate limit pause between agent calls
     curator_prompt = (
-        f"Our Expertise:\n{expertise_content}\n\n"
+        f"Our Expertise:\n{EXPERTISE_CONTENT}\n\n"
         f"Prospect Company: {company_name}\n"
         f"Contact Name: {contact_name}\n\n"
         f"Prospect Homepage Content:\n{page_text}\n\n"
         f"Deeper Pages Content:\n{combined_subpage_text}\n\n"
         f"Write creatively how we can cater to them with our services.\n"
-        f"Draft a highly personalized cold email to {contact_name} at {company_name}."
-        f"Salutation:Best Regards from MatrixMedia"
+        f"Draft a highly personalized cold email to {contact_name} at {company_name}.\n"
+        f"Salutation: Best Regards from MatrixMedia."
     )
     curator_result = email_curator_agent.run_sync(curator_prompt)
     draft = curator_result.output
 
     return LeadResponse(
-        status="success",
         company_profile=profile,
         email_draft=draft
     )

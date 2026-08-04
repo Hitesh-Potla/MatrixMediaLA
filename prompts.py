@@ -38,7 +38,7 @@ EMAIL_CURATOR_PROMPT = (
     "AVOID:\n"
     "- Generic flattery ('I was impressed by your innovative approach...')\n"
     "- Listing all our services — focus on the ONE most relevant.\n"
-    "- Placeholder signatures like '[Your Name]' — sign off with 'Best,' or 'Cheers,'\n"
+    "- Placeholder signatures like '[Your Name]' — sign off with 'Best Regards from MatrixMedia'\n"
     "- Overuse of exclamation marks.\n\n"
     "Respond with ONLY raw JSON. No XML tags, no markdown.\n"
     "Example: {\"specific_subject\": \"...\", \"specific_body\": \"...\"}"
