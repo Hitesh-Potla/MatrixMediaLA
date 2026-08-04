@@ -19,7 +19,7 @@ LLM_MODEL = os.getenv("LLM_MODEL")
 
 # Define Pydantic Models for structured outputs
 class RouteSelection(BaseModel):
-    useful_routes: List[str] = Field(description="List of maximum 3 route strings (like /pricing, /about) that are most likely to contain useful info. Empty list if none.")
+    useful_routes: List[str] = Field(description="List of maximum of 10 route strings (like /pricing, /about) that are most likely to contain useful info. Empty list if none.")
 
 class EmailDraft(BaseModel):
     specific_subject: str = Field(description="The specific email subject line for this company.")
@@ -55,7 +55,7 @@ route_selector_agent = Agent(
         "- Company info useful for personalization (e.g. /about, /team, /careers)\n"
         "- Product/service details that help us tailor our pitch (e.g. /products, /features, /solutions)\n\n"
         "RULES:\n"
-        "- Return a MAXIMUM of 3 routes, ranked by sales intelligence value.\n"
+        "- Return a MAXIMUM of 10 routes, ranked by sales intelligence value.\n"
         "- Only select routes from the provided list — do NOT invent new ones.\n"
         "- Exclude generic/unhelpful routes like /login, /signup, /terms, /privacy, /cookie-policy, /404.\n"
         "- If no routes are useful, return an empty list.\n"
@@ -180,7 +180,7 @@ def _parse_company_profile(raw_exception, company, website):
     }
 
 
-def _run_with_rate_limit(agent, prompt, max_retries=5, base_wait=5):
+def _run_with_rate_limit(agent, prompt, max_retries=3, base_wait=5):
     """Run an agent with automatic retry on rate limit (429) errors."""
     for attempt in range(max_retries):
         try:
@@ -247,11 +247,23 @@ def process_single_lead(record, expertise_content):
         f"Our Company Expertise:\n{expertise_content}\n\n"
         f"Prospect Homepage Text:\n{page_text}\n\n"
         f"Available Routes on their site:\n{', '.join(routes[:50])}\n\n"
-        f"Based on our expertise, which of these routes (maximum 3) are most likely to contain information "
+        f"Based on our expertise, which of these routes (maximum 10) are most likely to contain information "
         f"that will help us understand if they need our services? If none are useful, return an empty list."
     )
     route_result = _run_with_rate_limit(route_selector_agent, route_prompt)
     useful_routes = route_result.output.useful_routes
+
+    # Force-include compulsory pages (about us) if available on the site
+    about_keywords = ['/about', '/about-us', '/about_us', '/company', '/who-we-are', '/our-story', '/our-team']
+    about_route = None
+    for route in routes:
+        route_lower = route.lower().rstrip('/')
+        if route_lower in about_keywords or any(route_lower.startswith(kw + '/') for kw in about_keywords):
+            about_route = route
+            break
+    if about_route and about_route not in useful_routes:
+        useful_routes.insert(0, about_route)
+        print(f"Force-included compulsory about page: {about_route}")
 
     # 3. Scrape chosen routes
     print(f"Scraping chosen routes: {useful_routes}")

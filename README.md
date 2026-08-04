@@ -19,12 +19,13 @@ We have intentionally chosen **not** to equip the LLM with active web scraping t
 ## Overview
 
 The `workflow.py` script executes an end-to-end process for each lead:
-1. **Scraping**: Fetches the lead's homepage using Playwright and BeautifulSoup.
-2. **Route Selection**: Uses an LLM agent to select up to 3 highly relevant subpages to explore.
-3. **Deep Scraping**: Fetches the content from the selected subpages.
-4. **Cache Checking**: Analyzes the prospect to determine if an existing standard industry template applies.
-5. **Curation**: If unique, generates a highly personalized creative email (and saves a new template to the cache).
-6. **Logging**: Successfully processed contacts are appended to `emails.csv`, while any leads that fail to load are gracefully handled and appended to `missed_contacts.xlsx`.
+1. **Homepage Scraping (Mandatory)**: Always fetches the lead's homepage using Playwright and BeautifulSoup. This is a compulsory step for every lead.
+2. **Route Selection**: Uses an LLM agent to select up to 3 highly relevant subpages to explore further.
+3. **About Page Scraping (Mandatory if available)**: The system automatically checks for an about page (e.g., `/about`, `/about-us`, `/company`, `/who-we-are`, `/our-story`, `/our-team`) in the site's discovered routes. If found, it is force-included in the scrape list regardless of LLM selection.
+4. **Deep Scraping**: Fetches the content from the selected subpages (including any force-included compulsory pages).
+5. **Company Profiling**: Extracts structured company data (industry, location, employee count, contact info, etc.) from the scraped content using an LLM agent.
+6. **Email Curation**: Generates a hyper-personalized cold email tailored to the prospect based on the scraped intelligence.
+7. **Logging**: Successfully processed leads are saved to `emails.json` and `scraped_companies.json`, while any leads that fail to load are gracefully logged to `missed_contacts.json`.
 
 ## Usage
 
