@@ -1,0 +1,82 @@
+[
+  {
+    "company_name": "Stripe",
+    "website": "https://stripe.com",
+    "email": "patrick@stripe.com"
+  },
+  {
+    "company_name": "GitHub",
+    "website": "https://github.com",
+    "email": "thomas@github.com"
+  },
+  {
+    "company_name": "OpenAI",
+    "website": "https://openai.com",
+    "email": "sam@openai.com"
+  },
+  {
+    "company_name": "Vercel",
+    "website": "vercel.com",
+    "email": "guillermo@vercel.com"
+  },
+  {
+    "company_name": "Shopify",
+    "website": "https://www.shopify.com",
+    "email": "tobi@shopify.com"
+  },
+  {
+    "company_name": "Slack",
+    "website": "https://slack.com",
+    "email": "stewart@slack.com"
+  },
+  {
+    "company_name": "Notion",
+    "website": "https://www.notion.so",
+    "email": "ivan@notion.so"
+  },
+  {
+    "company_name": "Figma",
+    "website": "https://www.figma.com",
+    "email": "dylan@figma.com"
+  },
+  {
+    "company_name": "Airtable",
+    "website": "https://airtable.com",
+    "email": "howie@airtable.com"
+  },
+  {
+    "company_name": "Linear",
+    "website": "https://linear.app",
+    "email": "karri@linear.app"
+  },
+  {
+    "company_name": "Bad Protocol",
+    "website": "htp://badprotocol.com",
+    "email": "proto@example.com"
+  },
+  {
+    "company_name": "Dead Domain",
+    "website": "https://thisdomaindefinitelydoesnotexist12345.com",
+    "email": "dead@domain.com"
+  },
+  {
+    "company_name": "Localhost",
+    "website": "http://localhost:9999",
+    "email": "local@host.com"
+  },
+  {
+    "company_name": "FTP Link",
+    "website": "ftp://files.example.com",
+    "email": "ftp@example.com"
+  },
+  {
+    "company_name": "nan",
+    "website": "https://google.com",
+    "email": "nocompany@google.com"
+  },
+  {
+    "company_name": "Valid But Weird",
+    "website": "google.com/about",
+    "email": "route@google.com"
+  }
+]

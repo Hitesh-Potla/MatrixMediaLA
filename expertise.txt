@@ -1,0 +1,9 @@
+We are a top-tier B2B marketing agency specializing in helping SaaS companies and tech startups achieve explosive growth. 
+
+Our core services include:
+1. SEO & Content Marketing: Driving organic traffic through high-quality, targeted blog posts, technical documentation, and landing pages.
+2. Paid Advertising (PPC): Managing high-ROI campaigns on Google Ads, LinkedIn, and Facebook.
+3. Conversion Rate Optimization (CRO): Redesigning and A/B testing landing pages and pricing pages to increase the percentage of visitors who sign up.
+4. Email Automation: Setting up sophisticated email drip campaigns to nurture leads from top-of-funnel to closed-won.
+
+When looking at a prospect's website, we want to identify if they lack a blog (we can do SEO), have a poorly optimized pricing/signup page (we can do CRO), or if their messaging is unclear (we can rewrite their copy and run ads).
